@@ -19,7 +19,7 @@
       background: white;
       padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
     }
 
     h1 {
@@ -70,16 +70,11 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #1f57ba;
-    }
-
     #result {
       display: none;
       margin-top: 25px;
       padding: 20px;
       border-radius: 8px;
-      background: #eef4ff;
       font-size: 17px;
       line-height: 1.8;
     }
@@ -88,136 +83,108 @@
 
 <body>
 
-<div class="container">
+  <div class="container">
 
-<h1>임상연구 참여 대상자 확인하기</h1>
+    <h1>임상연구 참여 대상자 확인하기</h1>
 
-<p>
-키와 체중을 입력하고 비만 관련 약물 복용 여부를 선택하면
-BMI를 자동 계산하여 임상연구 참여 대상자 해당 여부를 확인합니다.
-</p>
+    <p>
+      키와 체중, 비만 관련 약물 복용 여부를 입력하면
+      임상연구 참여 대상자 해당 여부를 확인합니다.
+    </p>
 
-<label>키(cm)</label>
-<input
-type="number"
-id="height"
-placeholder="예) 170"
-step="0.1"
->
+    <label for="height">키(cm)</label>
+    <input
+      type="number"
+      id="height"
+      placeholder="예: 170"
+      step="0.1"
+    >
 
-<label>체중(kg)</label>
-<input
-type="number"
-id="weight"
-placeholder="예) 75"
-step="0.1"
->
+    <label for="weight">체중(kg)</label>
+    <input
+      type="number"
+      id="weight"
+      placeholder="예: 75"
+      step="0.1"
+    >
 
-<label>현재 비만 관련 약물을 복용하거나 처방받고 있습니까?</label>
+    <label>현재 비만 관련 약물을 복용하거나 처방받고 있습니까?</label>
 
-<div class="radio-group">
+    <div class="radio-group">
+      <label>
+        <input type="radio" name="medication" value="yes">
+        예
+      </label>
 
-<label>
-<input type="radio" name="medication" value="yes">
-예
-</label>
+      <label>
+        <input type="radio" name="medication" value="no">
+        아니오
+      </label>
+    </div>
 
-<label>
-<input type="radio" name="medication" value="no">
-아니오
-</label>
+    <button type="button" onclick="checkEligibility()">
+      BMI 계산 및 대상자 확인
+    </button>
 
-</div>
+    <div id="result"></div>
 
-<button onclick="checkEligibility(let eligible = false;
+  </div>
 
-// 비만 관련 약물 복용 중이면 무조건 제외
-if (medication.value === "yes") {
-    eligible = false;
-}
-// 약물을 복용하지 않는 경우 BMI 기준 적용
-else {
-    if (bmi >= 25 && bmi <= 34.9) {
+  <script>
+    function checkEligibility() {
+      const height = Number(document.getElementById("height").value);
+      const weight = Number(document.getElementById("weight").value);
+      const medication = document.querySelector(
+        'input[name="medication"]:checked'
+      );
+
+      const resultBox = document.getElementById("result");
+
+      if (height <= 0 || weight <= 0) {
+        alert("키와 체중을 모두 올바르게 입력해주세요.");
+        return;
+      }
+
+      if (!medication) {
+        alert("비만 관련 약물 복용 여부를 선택해주세요.");
+        return;
+      }
+
+      const heightM = height / 100;
+      const bmi = weight / (heightM * heightM);
+
+      let eligible = false;
+
+      // 비만 관련 약물을 복용 중이면 BMI와 관계없이 참여 대상자가 아님
+      if (medication.value === "yes") {
+        eligible = false;
+      } else if (bmi >= 25 && bmi <= 34.9) {
         eligible = true;
+      }
+
+      resultBox.style.display = "block";
+
+      if (eligible) {
+        resultBox.style.backgroundColor = "#e8f8ec";
+        resultBox.innerHTML = `
+          <strong>계산된 BMI</strong><br>
+          ${bmi.toFixed(2)}
+          <br><br>
+          <strong>판정 결과</strong><br>
+          ✅ 임상연구 참여 대상자에 해당합니다.
+        `;
+      } else {
+        resultBox.style.backgroundColor = "#ffeaea";
+        resultBox.innerHTML = `
+          <strong>계산된 BMI</strong><br>
+          ${bmi.toFixed(2)}
+          <br><br>
+          <strong>판정 결과</strong><br>
+          ❌ 임상연구 참여 대상자에 해당하지 않습니다.
+        `;
+      }
     }
-})">
-BMI 계산 및 대상자 확인
-</button>
-
-<div id="result"></div>
-
-</div>
-
-<script>
-
-function checkEligibility(){
-
-const height = Number(document.getElementById("height").value);
-const weight = Number(document.getElementById("weight").value);
-
-const medication =
-document.querySelector('input[name="medication"]:checked');
-
-const resultBox =
-document.getElementById("result");
-
-if(!height || !weight){
-alert("키와 체중을 모두 입력해주세요.");
-return;
-}
-
-if(!medication){
-alert("약물 복용 여부를 선택해주세요.");
-return;
-}
-
-const heightM = height / 100;
-const bmi = weight / (heightM * heightM);
-
-let eligible = false;
-
-if(bmi >= 25 && bmi <= 29.9){
-eligible = true;
-}
-else if(
-bmi >= 30 &&
-bmi <= 34.9 &&
-medication.value === "no"
-){
-eligible = true;
-}
-
-resultBox.style.display = "block";
-
-if(eligible){
-
-resultBox.style.background="#e8f8ec";
-resultBox.innerHTML=
-`
-<strong>계산된 BMI</strong><br>
-${bmi.toFixed(2)}
-<br><br>
-<strong>판정 결과</strong><br>
-✅ 임상연구 참여 대상자에 해당합니다.
-`;
-
-}else{
-
-resultBox.style.background="#ffeaea";
-resultBox.innerHTML=
-`
-<strong>계산된 BMI</strong><br>
-${bmi.toFixed(2)}
-<br><br>
-<strong>판정 결과</strong><br>
-❌ 임상연구 참여 대상자에 해당하지 않습니다.
-`;
-
-}
-
-}
-
-</script>
+  </script>
 
 </body>
 </html>
