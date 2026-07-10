@@ -7,76 +7,136 @@
   <title>임상연구 참여 대상자 확인하기</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      max-width: 600px;
-      margin: 40px auto;
-      padding: 20px;
-      background-color: #f5f6f8;
+      margin: 0;
+      padding: 45px 20px;
+      background-color: #f3f4f6;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      color: #222;
     }
 
     .container {
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 48px 30px 30px;
+      background-color: #ffffff;
+      border-radius: 13px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
     }
 
     h1 {
+      margin: 5px 0 16px;
       text-align: center;
-      color: #333;
-      margin-bottom: 10px;
+      font-size: 31px;
+      line-height: 1.35;
     }
 
-    p {
+    .description {
+      margin-bottom: 25px;
       color: #666;
-      line-height: 1.6;
+      font-size: 16px;
+      line-height: 1.7;
     }
 
-    label {
+    .field-label {
       display: block;
-      margin-top: 18px;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-size: 16px;
       font-weight: bold;
     }
 
     input[type="number"] {
       width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      margin-top: 6px;
-      border: 1px solid #ccc;
+      padding: 13px;
+      border: 1px solid #cccccc;
       border-radius: 6px;
       font-size: 16px;
     }
 
-    .radio-group {
-      margin-top: 10px;
+    input[type="number"]:focus {
+      border-color: #2f6fe4;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(47, 111, 228, 0.12);
     }
 
-    .radio-group label {
+    .question {
+      margin-top: 23px;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .radio-group {
+      margin-top: 12px;
+    }
+
+    .radio-option {
+      display: block;
+      margin: 14px 0;
       font-weight: normal;
-      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      margin-right: 7px;
     }
 
     button {
       width: 100%;
-      margin-top: 25px;
-      padding: 14px;
+      margin-top: 24px;
+      padding: 15px;
       border: none;
-      border-radius: 8px;
-      background: #2d6cdf;
-      color: white;
+      border-radius: 7px;
+      background-color: #2f6fe4;
+      color: #ffffff;
       font-size: 17px;
+      font-weight: bold;
       cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #255bc1;
     }
 
     #result {
       display: none;
-      margin-top: 25px;
+      margin-top: 24px;
       padding: 20px;
       border-radius: 8px;
+      text-align: center;
       font-size: 17px;
-      line-height: 1.8;
+      line-height: 1.7;
+    }
+
+    .eligible {
+      background-color: #eaf8ee;
+      border: 1px solid #9bd3aa;
+      color: #176b32;
+    }
+
+    .not-eligible {
+      background-color: #fff0f0;
+      border: 1px solid #e5aaaa;
+      color: #a32020;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .container {
+        padding: 32px 20px 25px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
     }
   </style>
 </head>
@@ -87,36 +147,40 @@
 
     <h1>임상연구 참여 대상자 확인하기</h1>
 
-    <p>
-      키와 체중, 비만 관련 약물 복용 여부를 입력하면
-      임상연구 참여 대상자 해당 여부를 확인합니다.
+    <p class="description">
+      키와 체중을 입력하고 비만 관련 약물 복용 여부를 선택하면
+      BMI를 자동 계산하여 임상연구 참여 대상자 해당 여부를 확인합니다.
     </p>
 
-    <label for="height">키(cm)</label>
+    <label class="field-label" for="height">키(cm)</label>
     <input
       type="number"
       id="height"
-      placeholder="예: 170"
+      placeholder="예) 170"
+      min="1"
       step="0.1"
     >
 
-    <label for="weight">체중(kg)</label>
+    <label class="field-label" for="weight">체중(kg)</label>
     <input
       type="number"
       id="weight"
-      placeholder="예: 75"
+      placeholder="예) 75"
+      min="1"
       step="0.1"
     >
 
-    <label>현재 비만 관련 약물을 복용하거나 처방받고 있습니까?</label>
+    <div class="question">
+      현재 비만 관련 약물을 복용하거나 처방받고 있습니까?
+    </div>
 
     <div class="radio-group">
-      <label>
+      <label class="radio-option">
         <input type="radio" name="medication" value="yes">
         예
       </label>
 
-      <label>
+      <label class="radio-option">
         <input type="radio" name="medication" value="no">
         아니오
       </label>
@@ -132,16 +196,18 @@
 
   <script>
     function checkEligibility() {
-      const height = Number(document.getElementById("height").value);
-      const weight = Number(document.getElementById("weight").value);
+      const heightInput = document.getElementById("height").value;
+      const weightInput = document.getElementById("weight").value;
       const medication = document.querySelector(
         'input[name="medication"]:checked'
       );
-
       const resultBox = document.getElementById("result");
 
-      if (height <= 0 || weight <= 0) {
-        alert("키와 체중을 모두 올바르게 입력해주세요.");
+      const height = Number(heightInput);
+      const weight = Number(weightInput);
+
+      if (!heightInput || !weightInput || height <= 0 || weight <= 0) {
+        alert("키와 체중을 올바르게 입력해주세요.");
         return;
       }
 
@@ -150,36 +216,33 @@
         return;
       }
 
-      const heightM = height / 100;
-      const bmi = weight / (heightM * heightM);
+      const heightMeter = height / 100;
+      const bmi = weight / (heightMeter * heightMeter);
 
       let eligible = false;
 
-      // 비만 관련 약물을 복용 중이면 BMI와 관계없이 참여 대상자가 아님
-      if (medication.value === "yes") {
-        eligible = false;
-      } else if (bmi >= 25 && bmi <= 34.9) {
+      if (
+        medication.value === "no" &&
+        bmi >= 25 &&
+        bmi <= 34.9
+      ) {
         eligible = true;
       }
 
       resultBox.style.display = "block";
 
       if (eligible) {
-        resultBox.style.backgroundColor = "#e8f8ec";
+        resultBox.className = "eligible";
         resultBox.innerHTML = `
-          <strong>계산된 BMI</strong><br>
-          ${bmi.toFixed(2)}
+          <strong>계산된 BMI: ${bmi.toFixed(2)}</strong>
           <br><br>
-          <strong>판정 결과</strong><br>
           ✅ 임상연구 참여 대상자에 해당합니다.
         `;
       } else {
-        resultBox.style.backgroundColor = "#ffeaea";
+        resultBox.className = "not-eligible";
         resultBox.innerHTML = `
-          <strong>계산된 BMI</strong><br>
-          ${bmi.toFixed(2)}
+          <strong>계산된 BMI: ${bmi.toFixed(2)}</strong>
           <br><br>
-          <strong>판정 결과</strong><br>
           ❌ 임상연구 참여 대상자에 해당하지 않습니다.
         `;
       }
